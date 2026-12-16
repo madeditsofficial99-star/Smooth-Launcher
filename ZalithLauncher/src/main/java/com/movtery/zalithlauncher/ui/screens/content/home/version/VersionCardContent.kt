@@ -419,17 +419,34 @@ private fun CardTexts(
 
 /** 带文字的启动按钮 */
 @Composable
-private fun TextLaunchButton(version: Version, modifier: Modifier = Modifier) {
+private fun TextLaunchButton(
+    version: Version,
+    modifier: Modifier = Modifier
+) {
     val onLaunch = LocalHomeCardLauncher.current
-    Button(onClick = { onLaunch(version) }, modifier = modifier) {
+
+    Button(
+        onClick = { onLaunch(version) },
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = 18.dp,
+            vertical = 10.dp
+        ),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        )
+    ) {
         Icon(
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(19.dp),
             painter = painterResource(R.drawable.ic_play_arrow_filled),
             contentDescription = null
         )
         Text(
-            modifier = Modifier.padding(start = 6.dp),
-            text = stringResource(R.string.main_launch_game)
+            modifier = Modifier.padding(start = 8.dp),
+            text = stringResource(R.string.main_launch_game),
+            style = MaterialTheme.typography.labelLarge
         )
     }
 }
