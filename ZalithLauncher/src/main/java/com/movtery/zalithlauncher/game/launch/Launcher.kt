@@ -341,8 +341,10 @@ abstract class Launcher(
         args.purgeArg("-XX:ActiveProcessorCount")
 
         //Add automatically generated args
+        // Smooth Launcher: keep initial heap modest on Android.
+        val initialRamAllocation = minOf(512, ramAllocation)
         val ramAllocationString = ramAllocation.toString()
-        args.add("-Xms${ramAllocationString}M")
+        args.add("-Xms${initialRamAllocation}M")
         args.add("-Xmx${ramAllocationString}M")
 
         args.add("-Dorg.lwjgl.openal.libname=${PathManager.DIR_NATIVE_LIB}/libopenal.so")
