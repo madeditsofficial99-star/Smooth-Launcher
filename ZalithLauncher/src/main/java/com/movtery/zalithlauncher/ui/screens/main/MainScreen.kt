@@ -18,6 +18,19 @@
 
 package com.movtery.zalithlauncher.ui.screens.main
 
+import com.movtery.zalithlauncher.ZLApplication
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import android.view.ViewGroup
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -214,6 +227,10 @@ fun MainScreen(
                 },
             )
 
+            if (inLauncherScreen) {
+                HomeBannerAd()
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,6 +259,61 @@ fun MainScreen(
                     changeTasksExpandedState()
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeBannerAd() {
+    val isPreviewMode = LocalInspectionMode.current
+    var sdkReady by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isPreviewMode) {
+        if (!isPreviewMode) {
+            sdkReady = ZLApplication.adsSdkReady.await()
+        }
+    }
+
+    if (sdkReady) {
+        val context = LocalContext.current
+        val adView = remember(context) { AdView(context) }
+
+        DisposableEffect(adView) {
+            onDispose { adView.destroy() }
+        }
+
+        LaunchedEffect(adView) {
+            val request = BannerAdRequest.Builder(
+                "ca-app-pub-3940256099942544/9214589741",
+                AdSize.BANNER
+            ).build()
+
+            adView.loadAd(
+                request,
+                object : AdLoadCallback<BannerAd> {
+                    override fun onAdLoaded(ad: BannerAd) {}
+                    override fun onAdFailedToLoad(adError: LoadAdError) {}
+                }
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            AndroidView(
+                modifier = Modifier.wrapContentHeight(),
+                factory = {
+                    adView.apply {
+                        layoutParams = ViewGroup.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                    }
+                }
+            )
         }
     }
 }
