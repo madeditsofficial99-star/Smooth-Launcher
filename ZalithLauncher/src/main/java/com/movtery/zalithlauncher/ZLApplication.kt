@@ -17,6 +17,8 @@
  */
 
 package com.movtery.zalithlauncher
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 
 import android.app.Application
 import android.content.res.Configuration
@@ -52,11 +54,13 @@ import com.movtery.zalithlauncher.utils.writeCrashFile
 import com.tencent.mmkv.MMKV
 import dagger.hilt.android.HiltAndroidApp
 import okio.Path.Companion.toOkioPath
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.properties.Delegates
 
 @HiltAndroidApp
 class ZLApplication : Application(), SingletonImageLoader.Factory {
     companion object {
+        val adsSdkReady = CompletableDeferred<Boolean>()
         @JvmStatic
         var DEVICE_ARCHITECTURE by Delegates.notNull<Int>()
     }
@@ -100,6 +104,21 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
         }
 
         super.onCreate()
+        // Initialize the Google SDK with Google's sample app ID for testing only.
+        Thread {
+            try {
+                MobileAds.initialize(
+                    this@ZLApplication,
+                    InitializationConfig.Builder(
+                        "ca-app-pub-3940256099942544~3347511713"
+                    ).build()
+                ) {}
+                adsSdkReady.complete(true)
+            } catch (t: Throwable) {
+                adsSdkReady.complete(false)
+                Log.w("SmoothLauncherAds", "Test ads SDK initialization failed", t)
+            }
+        }.start()
         runCatching {
             initializeData()
             PathManager.DIR_FILES_PRIVATE = getDir("files", MODE_PRIVATE)
